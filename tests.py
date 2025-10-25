@@ -2,6 +2,7 @@ import unittest
 from functions.get_files_info import get_files_info
 from functions.get_file_content import get_file_content
 from functions.write_file import write_file
+from functions.run_python_file import run_python_file
 
 
 class TestFunctions(unittest.TestCase):
@@ -41,25 +42,50 @@ class TestFunctions(unittest.TestCase):
         result = get_file_content("calculator", "pkg/does_not_exist.py")
         self.assertTrue("Error:" in result)
 
-    # write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
-    # write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")
-    # write_file("calculator", "/tmp/temp.txt", "this should not be allowed")
     def test_write_file(self):
         result = write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
-        print(result)
         self.assertTrue("28 characters written" in result)
 
     def test_write_file_two(self):
         result = write_file(
             "calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet"
         )
-        print(result)
         self.assertTrue("26 characters written" in result)
 
     def test_write_file_error(self):
         result = write_file("calculator", "/tmp/temp.txt", "this should not be allowed")
-        print(result)
         self.assertTrue("Error:" in result)
+        # run_python_file("calculator", "lorem.txt") (this should return an error)
+
+    def test_run_script(self):
+        result = run_python_file("calculator", "main.py")
+        print(result)
+        self.assertTrue("STDOUT:" in result)
+
+    def test_run_script_with_args(self):
+        result = run_python_file("calculator", "main.py", ["3 + 5"])
+        print(result)
+        self.assertTrue('"result": 8' in result)
+
+    def test_run_calc_tests(self):
+        result = run_python_file("calculator", "tests.py")
+        print(result)
+        self.assertTrue("Ran 9 tests" in result)
+
+    def test_script_error(self):
+        result = run_python_file("calculator", "../main.py")
+        print(result)
+        self.assertTrue('Cannot execute "../main.py" as it is outside' in result)
+
+    def test_script_error_not_found(self):
+        result = run_python_file("calculator", "nonexistent.py")
+        print(result)
+        self.assertTrue('File "nonexistent.py" not found' in result)
+
+    def test_script_error_not_executable(self):
+        result = run_python_file("calculator", "lorem.txt")
+        print(result)
+        self.assertTrue('"lorem.txt" is not a Python file.' in result)
 
 
 if __name__ == "__main__":
