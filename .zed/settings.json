@@ -1,0 +1,16 @@
+{
+  "lsp": {
+    "basedpyright": {
+      "settings": {
+        "analysis": "workspace"
+      }
+    },
+    "ruff": {
+      "initialization_options": {
+        "settings": {
+          "exclude": ["calculator"]
+        }
+      }
+    }
+  }
+}
