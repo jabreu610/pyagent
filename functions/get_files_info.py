@@ -1,10 +1,10 @@
 import os
-from .file_utils import is_target_path_in_parent_path
+from .file_utils import is_target_path_outside_parent_path
 
 
 def get_files_info(working_directory: str, directory: str = "."):
     path = os.path.join(working_directory, directory)
-    if is_target_path_in_parent_path(working_directory, directory):
+    if is_target_path_outside_parent_path(working_directory, directory):
         return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
     if os.path.isdir(path) is False:
         return f'Error: "{directory}" is not a directory'

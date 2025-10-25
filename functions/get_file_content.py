@@ -1,5 +1,5 @@
 import os
-from .file_utils import is_target_path_in_parent_path
+from .file_utils import is_target_path_outside_parent_path
 
 
 MAX_CHARS = 10000
@@ -7,7 +7,7 @@ MAX_CHARS = 10000
 
 def get_file_content(current_directory, file_path):
     full_file_path = os.path.join(current_directory, file_path)
-    if is_target_path_in_parent_path(current_directory, file_path):
+    if is_target_path_outside_parent_path(current_directory, file_path):
         return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
     if os.path.isfile(full_file_path) is False:
         return f'Error: File not found or is not a regular file: "{file_path}"'
