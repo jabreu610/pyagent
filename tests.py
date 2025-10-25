@@ -1,6 +1,7 @@
 import unittest
 from functions.get_files_info import get_files_info
 from functions.get_file_content import get_file_content
+from functions.write_file import write_file
 
 
 class TestFunctions(unittest.TestCase):
@@ -26,21 +27,37 @@ class TestFunctions(unittest.TestCase):
 
     def test_read(self):
         result = get_file_content("calculator", "main.py")
-        print(result)
         self.assertTrue("def main" in result)
 
     def test_read_two(self):
         result = get_file_content("calculator", "pkg/calculator.py")
-        print(result)
         self.assertTrue("def _apply_operator(self, operators, values)" in result)
 
     def test_error(self):
         result = get_file_content("calculator", "/bin/cat")
-        print(result)
         self.assertTrue("Error:" in result)
 
     def test_error_two(self):
         result = get_file_content("calculator", "pkg/does_not_exist.py")
+        self.assertTrue("Error:" in result)
+
+    # write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
+    # write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")
+    # write_file("calculator", "/tmp/temp.txt", "this should not be allowed")
+    def test_write_file(self):
+        result = write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
+        print(result)
+        self.assertTrue("28 characters written" in result)
+
+    def test_write_file_two(self):
+        result = write_file(
+            "calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet"
+        )
+        print(result)
+        self.assertTrue("26 characters written" in result)
+
+    def test_write_file_error(self):
+        result = write_file("calculator", "/tmp/temp.txt", "this should not be allowed")
         print(result)
         self.assertTrue("Error:" in result)
 
