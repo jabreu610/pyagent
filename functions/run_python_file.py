@@ -1,6 +1,7 @@
 from .file_utils import is_target_path_outside_parent_path
 import os
 import subprocess
+from google.genai import types
 
 
 def run_python_file(working_directory: str, file_path: str, args=[]):
@@ -27,3 +28,26 @@ def run_python_file(working_directory: str, file_path: str, args=[]):
         return f"STDOUT: {output.stdout}\nSTDERR: {output.stderr}"
     except Exception as e:
         return f"Error: executing Python file: {e}"
+
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Runs python script at the provided file path, constrained to the working directory. Optional list of arguments can be provided",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file path to the python file to run, relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                default=[],
+                description="An optional array of arguements to pass to the script.",
+                items=types.Schema(
+                    type=types.Type.STRING, description="Positional arguments"
+                ),
+            ),
+        },
+    ),
+)

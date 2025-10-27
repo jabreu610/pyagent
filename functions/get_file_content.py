@@ -1,5 +1,6 @@
 import os
 from .file_utils import is_target_path_outside_parent_path
+from google.genai import types
 
 
 MAX_CHARS = 10000
@@ -22,3 +23,18 @@ def get_file_content(current_directory, file_path):
             return file_content_string
     except Exception as e:
         return f"Error: {e}"
+
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Returns the contents for the specified file path, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file path, relative to the working directory, to get it's contents.",
+            )
+        },
+    ),
+)
