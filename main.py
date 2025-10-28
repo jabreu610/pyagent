@@ -8,6 +8,7 @@ from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
 from functions.run_python_file import schema_run_python_file
 from functions.write_file import schema_write_file
+from functions.call_function import call_function
 
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
@@ -55,7 +56,9 @@ if args.verbose:
     print(f"User prompt: {prompt}")
 if len(response.function_calls) > 0:
     for function_call_part in response.function_calls:
-        print(f"Calling function: {function_call_part.name}({function_call_part.args})")
+        function_response = call_function(function_call_part, verbose=args.verbose)
+        if args.verbose:
+            print(f"-> {function_response.parts[0].function_response.response}")
 else:
     print(response.text)
 if args.verbose:
