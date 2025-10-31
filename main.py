@@ -44,24 +44,39 @@ if args.prompt is None or len(args.prompt) == 0:
     sys.exit(1)
 prompt = args.prompt
 messages = [types.Content(role="user", parts=[types.Part(text=prompt)])]
-response = client.models.generate_content(
-    model="gemini-2.0-flash-001",
-    contents=messages,
-    config=types.GenerateContentConfig(
-        tools=[available_functions], system_instruction=system_prompt
-    ),
-)
+for _ in range(0, 20):
+    response = client.models.generate_content(
+        model="gemini-2.0-flash-001",
+        contents=messages,
+        config=types.GenerateContentConfig(
+            tools=[available_functions], system_instruction=system_prompt
+        ),
+    )
 
-if args.verbose:
-    print(f"User prompt: {prompt}")
-if len(response.function_calls) > 0:
-    for function_call_part in response.function_calls:
-        function_response = call_function(function_call_part, verbose=args.verbose)
-        if args.verbose:
-            print(f"-> {function_response.parts[0].function_response.response}")
-else:
-    print(response.text)
-if args.verbose:
-    token_count = response.usage_metadata.prompt_token_count
-    response_count = response.usage_metadata.candidates_token_count
-    print(f"Prompt tokens: {token_count}\nResponse tokens: {response_count}")
+    for candidate in response.candidates:
+        messages.append(candidate.content)
+
+    if args.verbose:
+        print(f"User prompt: {prompt}")
+    if response.function_calls and len(response.function_calls) > 0:
+        for function_call_part in response.function_calls:
+            try:
+                function_response = call_function(
+                    function_call_part, verbose=args.verbose
+                )
+                messages.append(
+                    types.Content(role="user", parts=function_response.parts)
+                )
+                if args.verbose:
+                    print(f"-> {function_response.parts[0].function_response.response}")
+            except Exception as e:
+                messages.append(
+                    types.Content(role="user", parts=[types.Part(text=f"{e}")])
+                )
+    else:
+        print(response.text)
+        break
+    if args.verbose:
+        token_count = response.usage_metadata.prompt_token_count
+        response_count = response.usage_metadata.candidates_token_count
+        print(f"Prompt tokens: {token_count}\nResponse tokens: {response_count}")
